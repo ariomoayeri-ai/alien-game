@@ -7,6 +7,8 @@ class Settings:
         self.bg_color = (230, 230, 230)
         self.ship_speed = 1.5
         self.ship_limit = 3
+        self.tank_speed = 1.5
+        self.tank_limit = 3
         self.bullet_speed = 1.5
         self.bullet_width = 5
         self.bullet_height = 15
