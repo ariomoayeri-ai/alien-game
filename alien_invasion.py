@@ -9,6 +9,7 @@ from ship import Ship
 from bullet import Bullet
 from alien import Alien
 from tank import Tank
+from tank_bullet import TankBullet
 
 class AlienInvasion:
 
@@ -27,6 +28,7 @@ class AlienInvasion:
         self.ship = Ship(self)
         
         self.bullets = pygame.sprite.Group()
+        self.tank_bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
         self._create_fleet()
         self.game_active = True
@@ -68,17 +70,20 @@ class AlienInvasion:
 
         while True:
             self._check_events()
+            #self._update_screen()
             self.ship.update()
             self.tank.update()
             self._update_bullets()
+            self._update_tank_bullet()
             self._update_alien()
             self.bullets.update()
+            self.tank_bullets.update()
 
     def _update_alien(self):
         self._check_fleet_edges()
         self.aliens.update()
         if pygame.sprite.spritecollideany(self.ship, self.aliens):
-            # self._ship_hit()
+            self._ship_hit()
             print("Ship hitt!!!")
         self._check_aliens_bottom()
     
@@ -106,12 +111,26 @@ class AlienInvasion:
             if bullet.rect.bottom <= 0:
                 self.bullets.remove(bullet)
         self._check_bullet_alien_collision()
-
         print(len(self.bullets))
+
+    def _update_tank_bullet(self):
+
+        for bullet in self.tank_bullets.copy():
+            if bullet.rect.bottom <= 0:
+                self.bullets.remove(bullet)
+        self._check_tank_bullet_alien_collision()
+
 
     def _check_bullet_alien_collision(self):
         self._update_screen()
         collisions = pygame.sprite.groupcollide(self.bullets, self.aliens, True, True)
+        if not self.aliens:
+            self.bullets.empty()
+            self._create_fleet()
+
+    def _check_tank_bullet_alien_collision(self):
+        self._update_screen()
+        collisions = pygame.sprite.groupcollide(self.tank_bullets, self.aliens, True, True)
         if not self.aliens:
             self.bullets.empty()
             self._create_fleet()
@@ -131,37 +150,57 @@ class AlienInvasion:
             self.ship.moving_right = True
         elif event.key == pygame.K_LEFT:
             self.ship.moving_left = True
+        elif event.key == pygame.K_UP:
+            self.ship.moving_up = True
+        elif event.key == pygame.K_DOWN:
+            self.ship.moving_down = True 
 
         elif event.key == pygame.K_d:
             self.tank.moving_right = True  
         elif event.key == pygame.K_a:
             self.tank.moving_left = True 
+        elif event.key == pygame.K_w:
+            self.tank.moving_up = True
+        elif event.key == pygame.K_s:
+            self.tank.moving_down = True
 
         elif event.key == pygame.K_q:
             sys.exit()
         elif event.key == pygame.K_SPACE:
             self._fire_bullet()
-
+        elif event.key == pygame.K_e:
+            self._fire_tank_bullet()
         
     def _check_keyup_events(self, event):
         if event.key == pygame.K_RIGHT:
             self.ship.moving_right = False
-
         elif event.key == pygame.K_LEFT:
             self.ship.moving_left = False
 
         elif event.key == pygame.K_d:
             self.tank.moving_right = False  
-
         elif event.key == pygame.K_a:
             self.tank.moving_left = False 
+        
+        elif event.key == pygame.K_UP:
+            self.ship.moving_up = False
+        elif event.key == pygame.K_DOWN:
+            self.ship.moving_down = False
+        elif event.key == pygame.K_w:
+            self.tank.moving_up = False
+        elif event.key == pygame.K_s:
+            self.tank.moving_down = False
 
         
 
     def _fire_bullet(self):
         if len(self.bullets) < self.settings.bullet_allowed:
             new_bullet = Bullet(self)
-            self.bullets.add(new_bullet)        
+            self.bullets.add(new_bullet)      
+
+    def _fire_tank_bullet(self):
+        new_bullet = TankBullet(self)
+        self.tank_bullets.add(new_bullet)  
 
 
     def _update_screen(self):
@@ -170,6 +209,8 @@ class AlienInvasion:
         self.ship.blitme()
         self.tank.blitme()
         for bullet in self.bullets.sprites():
+            bullet.draw_bullet()
+        for bullet in self.tank_bullets.sprites():
             bullet.draw_bullet()
         self.aliens.draw(self.screen )
 

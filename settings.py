@@ -9,6 +9,12 @@ class Settings:
         self.ship_limit = 3
         self.tank_speed = 1.5
         self.tank_limit = 3
+        self.tank_bullet_speed = 1.5
+        self.tank_bullet_width = 5
+        self.tank_bullet_height = 15
+        self.tank_bullet_color = (60, 60, 60)
+        self.tank_bullet_allowed = 3
+        
         self.bullet_speed = 1.5
         self.bullet_width = 5
         self.bullet_height = 15
